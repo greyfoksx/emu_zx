@@ -1,0 +1,19 @@
+{
+  "name": "ZXSpin Lite — ZX Spectrum 48K · 128K",
+  "short_name": "ZXSpin Lite",
+  "description": "Эмулятор ZX Spectrum 48K и 128K (AY-3-8912, банки памяти) с экранной клавиатурой в стиле ZXSpin",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#10151d",
+  "theme_color": "#1b2330",
+  "icons": [
+    {
+      "src": "img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

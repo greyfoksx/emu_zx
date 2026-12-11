@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>ZXSpin Lite — ZX Spectrum 48K</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2330">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css?v=1.0.0">
+</head>
+<body>
+<div id="app">
+  <!-- плавающие кнопки «максимум-режима» (когда настоящий fullscreen запрещён) -->
+  <div class="faux-bar" id="fauxbar">
+    <button id="faux-kb" title="Показать/скрыть клавиатуру">⌨</button>
+    <button id="faux-exit" title="Выйти из режима максимум">✕</button>
+  </div>
+
+  <!-- окно эмулятора -->
+  <section class="window" id="emuwindow">
+    <header class="titlebar">
+      <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+      <span class="title">ZXSpin Lite 1.0 — ZX Spectrum 48K · 128K</span>
+      <span class="ver" id="ver">v1.0.0</span>
+      <span class="fps" id="fps">— fps</span>
+    </header>
+
+    <div class="toolbar">
+      <button id="btn-pause">⏸ Пауза</button>
+      <button id="btn-reset">⟲ Сброс</button>
+      <button id="btn-sound">🔇 Звук</button>
+        <button id="btn-upload">📂 Снимок .sna</button>
+      <button id="btn-save" title="Сохранить текущее состояние в .sna">💾 Сохранить .sna</button>
+      <span class="model-switch" id="model-switch">
+        <button data-model="48">48K</button><button data-model="128" class="on">128K</button>
+      </span>
+      <button id="btn-full">⛶ Во весь экран</button>
+      <button id="btn-help">❔ Помощь</button>
+      <input type="file" id="file" accept=".sna,.z80,.tap,.tzx" hidden>
+      <span class="regs" id="regs"></span>
+    </div>
+
+    <div class="screen-wrap">
+      <div class="screen-fit">
+        <canvas id="screen" width="352" height="288"></canvas>
+        <div class="scanlines"></div>
+        <div class="glare"></div>
+      </div>
+      <div class="toast" id="toast"></div>
+      <div class="help" id="help">
+        <b>Как пользоваться</b>
+        <ul>
+          <li>Экранная клавиатура справа — как на ZX Spectrum. Каждая клавиша печатает keyword (напр. <i>P</i> → <code>PRINT</code>).</li>
+          <li><b>CAPS SHIFT</b> + клавиша — то, что подписано мелким шрифтом над буквой (PLOT, RUN…), <b>SYMBOL SHIFT</b> — символы.</li>
+          <li>Можно подключить обычную Bluetooth-клавиатуру — она работает как настоящая.</li>
+          <li>Быстрый старт: нажмите <b>P</b>, затем <b>SYMBOL SHIFT</b>+<b>P</b> (кавычки), введите <code>"HELLO"</code> и <b>ENTER</b>.</li>
+          <li><b>BREAK</b> = CAPS SHIFT + SPACE (остановить программу).</li>
+          <li><b>SAVE</b> теперь слышно: сигнал записи на «ленту» идёт в динамик (тише бипера). Загрузка с ленты не поддерживается — пользуйтесь снимками <code>.sna</code>.</li>
+          <li><b>Удержание клавиши</b> даёт слово E-режима (Z → BEEP, X → INK, C → PAPER…).</li>
+          <li>Кнопка <b>Символы · псевдографика</b> внизу панели — все знаки и 16 блоков GRAPHICS.</li>
+          <li>Полный экран: кнопка <b>⛶ Во весь экран</b> сверху, двойной тап по экрану или F11 на компьютере.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- панель клавиатуры как в ZXSpin -->
+  <section class="panel" id="panel">
+    <div class="panel-title">
+      <span>Keyboard &amp; BASIC Helper — Spectrum BASIC</span>
+      <button class="collapse" id="collapse">▾</button>
+    </div>
+    <div class="keyboard" id="keyboard">
+      <div class="zx-board" id="zx-board"></div>
+
+      <!-- экранный джойстик: крестовина ◀ ✕ ▶ и FIRE справа, ▲ сверху, ▼ снизу -->
+      <div class="joy-wrap">
+        <div class="joy" role="group" aria-label="джойстик">
+          <button class="zx-key joy-btn up"   data-joy="up"   aria-label="вверх">▲</button>
+          <button class="zx-key joy-btn left" data-joy="left" aria-label="влево">◀</button>
+          <button class="zx-key joy-fire" data-joy="fire">FIRE<span class="sm">огонь</span></button>
+          <button class="zx-key joy-btn right" data-joy="right" aria-label="вправо">▶</button>
+          <button class="zx-key joy-btn down" data-joy="down" aria-label="вниз">▼</button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <!-- полный набор символов: то, что нельзя набрать с мембраны одним нажатием -->
+    <div class="charmode" id="charmode" hidden>
+      <div class="charmode-head">
+        <span>Символы и псевдографика</span>
+        <button id="charmode-close" title="Закрыть">✕</button>
+      </div>
+      <div class="charmode-body" id="charmode-body"></div>
+    </div>
+
+    <div class="charbar">
+      <button id="btn-chars" class="charbtn">Символы · псевдографика</button>
+      <span class="charbar-hint">или удерживай клавишу — слово E-режима (BEEP, INK…)</span>
+    </div>
+  </section>
+
+</div>
+
+<script src="roms/48.rom.js?v=1.0.0"></script>
+<script src="roms/128.rom.js?v=1.0.0"></script>
+<script src="js/z80.js?v=1.0.0"></script>
+<script src="js/machine.js?v=1.0.0"></script>
+<script src="js/sound.js?v=1.0.0"></script>
+<script src="js/app.js?v=1.0.0"></script>
+<script>
+  // Регистрируем SW; при выходе новой версии — принудительная перезагрузка.
+  document.getElementById('ver').textContent = 'v1.0.0';
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+      if (localStorage.getItem('zxsw') !== 'v1.0.0') {
+        localStorage.setItem('zxsw', 'v1.0.0');
+        if (navigator.serviceWorker.controller) { location.reload(); return; }
+      }
+      reg.update && reg.update();
+      setInterval(function () { reg.update && reg.update(); }, 60000);
+    }).catch(function () {});
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (sessionStorage.getItem('zxreload') !== 'v1.0.0') {
+        sessionStorage.setItem('zxreload', 'v1.0.0');
+        location.reload();
+      }
+    });
+  }
+</script>
+</body>
+</html>
