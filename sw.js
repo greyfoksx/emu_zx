@@ -1,6 +1,6 @@
 /* ZXSpin Lite — service worker: сеть в приоритете, кеш только как офлайн-фолбэк
    (иначе после обновления файлов браузер продолжает отдавать старую версию) */
-const CACHE = 'zxspin-lite-v1.0.0';
+const CACHE = 'zxspin-lite-v1.0.1';
 const FILES = [
   './', './index.html', './css/app.css', './js/app.js', './js/z80.js',
   './js/machine.js', './js/sound.js', './roms/48.rom.js', './roms/128.rom.js',

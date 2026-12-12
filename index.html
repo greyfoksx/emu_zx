@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css?v=1.0.0">
+<link rel="stylesheet" href="css/app.css?v=1.0.1">
 </head>
 <body>
 <div id="app">
@@ -24,7 +24,7 @@
     <header class="titlebar">
       <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
       <span class="title">ZXSpin Lite 1.0 — ZX Spectrum 48K · 128K</span>
-      <span class="ver" id="ver">v1.0.0</span>
+      <span class="ver" id="ver">v1.0.1</span>
       <span class="fps" id="fps">— fps</span>
     </header>
 
@@ -106,31 +106,32 @@
 
 </div>
 
-<script src="roms/48.rom.js?v=1.0.0"></script>
-<script src="roms/128.rom.js?v=1.0.0"></script>
-<script src="js/z80.js?v=1.0.0"></script>
-<script src="js/machine.js?v=1.0.0"></script>
-<script src="js/sound.js?v=1.0.0"></script>
-<script src="js/app.js?v=1.0.0"></script>
+<script src="roms/48.rom.js?v=1.0.1"></script>
+<script src="roms/128.rom.js?v=1.0.1"></script>
+<script src="js/z80.js?v=1.0.1"></script>
+<script src="js/machine.js?v=1.0.1"></script>
+<script src="js/sound.js?v=1.0.1"></script>
+<script src="js/app.js?v=1.0.1"></script>
 <script>
   // Регистрируем SW; при выходе новой версии — принудительная перезагрузка.
-  document.getElementById('ver').textContent = 'v1.0.0';
+  document.getElementById('ver').textContent = 'v1.0.1';
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
-      if (localStorage.getItem('zxsw') !== 'v1.0.0') {
-        localStorage.setItem('zxsw', 'v1.0.0');
+      if (localStorage.getItem('zxsw') !== 'v1.0.1') {
+        localStorage.setItem('zxsw', 'v1.0.1');
         if (navigator.serviceWorker.controller) { location.reload(); return; }
       }
       reg.update && reg.update();
       setInterval(function () { reg.update && reg.update(); }, 60000);
     }).catch(function () {});
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (sessionStorage.getItem('zxreload') !== 'v1.0.0') {
-        sessionStorage.setItem('zxreload', 'v1.0.0');
+      if (sessionStorage.getItem('zxreload') !== 'v1.0.1') {
+        sessionStorage.setItem('zxreload', 'v1.0.1');
         location.reload();
       }
     });
   }
 </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a68deef06f1e4178',t:'MTc5NzA5MTEzNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a68deef06f1e4178',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
